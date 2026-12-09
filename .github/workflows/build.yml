@@ -6,9 +6,9 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: 下载Qt源码zip（中科大镜像，正确地址）
+      - name: 下载Qt源码zip（清华镜像）
         run: |
-          Invoke-WebRequest -Uri https://mirrors.ustc.edu.cn/qtproject/archive/qt/5.12/5.12.12/single/qt-everywhere-src-5.12.12.zip -OutFile qt.zip
+          Invoke-WebRequest -Uri https://mirrors.tuna.tsinghua.edu.cn/qtproject/archive/qt/5.12/5.12.12/single/qt-everywhere-src-5.12.12.zip -OutFile qt.zip
       - name: 解压zip
         run: Expand-Archive qt.zip -DestinationPath .
 
