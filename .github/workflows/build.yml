@@ -1,0 +1,32 @@
+name: Build Qt5.12.12 Static MSVC2019 x86
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: 安装编译依赖
+        run: |
+          choco install strawberryperl nasm python3 -y
+      - name: 下载Qt5.12.12源码
+        run: |
+          Invoke-WebRequest -Uri https://download.qt.io/official_releases/qt/5.12/5.12.12/single/qt-everywhere-src-5.12.12.zip -OutFile qt-src.zip
+          7z x qt-src.zip
+      - name: 配置MSVC2019 x86环境
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+          toolset: 14.2
+      - name: 编译静态Qt
+        run: |
+          cd qt-everywhere-src-5.12.12
+          .\configure.bat -static -static-runtime -release -opensource -confirm-license -nomake examples -nomake tests -skip qtwebengine -platform win32-msvc
+          nmake
+      - name: 打包成品
+        run: |
+          7z a qt5.12.12-msvc2019-x86-static.7z qt-everywhere-src-5.12.12
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-static-lib
+          path: qt5.12.12-msvc2019-x86-static.7z
