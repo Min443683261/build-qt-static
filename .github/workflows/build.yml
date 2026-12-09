@@ -6,26 +6,27 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: 下载Qt源码zip（腾讯镜像）
+      - name: 拉取qt5 github源码
         run: |
-          Invoke-WebRequest -Uri https://mirrors.cloud.tencent.com/qt/archive/qt/5.12/5.12.12/single/qt-everywhere-src-5.12.12.zip -OutFile qt.zip -UserAgent "Mozilla/5.0"
-      - name: 解压zip
-        run: Expand-Archive qt.zip -DestinationPath .
-
-      - name: 加载MSVC x86编译环境
+          git config --system core.longpaths true
+          git clone https://github.com/qt/qt5.git qt-src
+          cd qt-src
+          git checkout 5.12.12
+          perl init-repository --module-subset=qtbase,qtwidgets,qtgui,qtcore
+      - name: 加载MSVC x86
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x86
 
-      - name: configure静态编译配置
-        working-directory: ./qt-everywhere-src-5.12.12
+      - name: configure静态编译
+        working-directory: ./qt-src
         run: .\configure.bat -static -release -opensource -confirm-license -platform win32-msvc -prefix C:\qt5.12.12-static-x86 -no-opengl -nomake examples -nomake tests
 
       - name: nmake编译
-        working-directory: ./qt-everywhere-src-5.12.12
+        working-directory: ./qt-src
         run: nmake
-      - name: nmake install安装
-        working-directory: ./qt-everywhere-src-5.12.12
+      - name: nmake install
+        working-directory: ./qt-src
         run: nmake install
 
       - name: 打包
